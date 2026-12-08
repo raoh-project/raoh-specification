@@ -28,7 +28,7 @@ same limit.
 
 ## A stopped run
 
-A run that reaches the limit reports that it stopped, the limit, and the [path](path.md) of the
+A run that would exceed the limit reports that it stopped, the limit, and the [path](path.md) of the
 `lazy` it did not enter.
 
 That report is not an issue. No combinator treats it as one: `recover` does not replace it with its
@@ -54,15 +54,21 @@ such runs; that recursion is the caller's responsibility.
 
 An implementation that provides `lazy` holds each of these with a test of its own:
 
-- a decoder that recurses through `lazy` as deep as the limit gives its answer, and one level
-  deeper stops at the `lazy` it did not enter;
+- a decoder that recurses through `lazy` as deep as the limit gives its answer; one level deeper,
+  it reports a stop with the limit and the path of the `lazy` it did not enter, without resolving
+  or running the decoder inside that `lazy`;
 - a `lazy` whose decoder is that `lazy` itself, which reads no input, stops;
 - a run stopped inside `recover` stays stopped;
 - a run stopped in the first candidate of `oneOf` stays stopped, and the second candidate is not
   run;
-- the depth one child reaches is not carried to its sibling: two children, each as deep as the
-  limit, are both decoded.
+- the depth one child or candidate reaches is not carried to the next: two children, each as deep
+  as the limit, are both decoded, and so is a second candidate as deep as the limit after a first
+  that failed as deep.
 
 The first of them recurses as a decoder of a tree does, through an object, its field and a list,
 and not only through `lazy` alone, so that it runs as deep on the host's stack as a decoder written
-for real input does.
+for real input does. Its input is built as a value, not read from JSON text, since a reader's own
+bound on nesting would stop it first.
+
+An implementation also tests that each combinator which handles a stopped run itself, rather than
+letting the host pass it on, neither gathers it as issues nor runs another decoder after it.
