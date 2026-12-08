@@ -13,7 +13,8 @@ case by case, from the compatibility corpus the Go and Rust ports had been keepi
 
 The specification covers the behaviour of decoders over the Raoh input model (the values a JSON
 text denotes, with the lexeme of each number kept), the encoders whose output is JSON-representable,
-the issue model, paths, and the issue and message catalogues.
+the issue model, paths, the issue and message catalogues, and how deep a run of a recursive
+decoder goes before it is stopped.
 
 It does not cover adapters: how a host language's own values, a database library's records or a
 JSON library's trees are mapped onto the input model. raoh-java's `ObjectDecoders`, `MapEncoders`

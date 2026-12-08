@@ -1,6 +1,7 @@
 # Issues
 
-A decoder that fails gives one or more issues. An issue has five parts:
+A decoder that finds its input does not conform gives one or more issues. A run that is stopped
+gives no issues ([evaluation.md](evaluation.md#a-stopped-run)). An issue has five parts:
 
 | Part | Meaning |
 |------|---------|

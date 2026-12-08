@@ -1,8 +1,13 @@
 # Conformance
 
-An implementation conforms to this specification when, for every case of the profiles it is
-checked against, it gives the outcome the case expects. This document says how that is checked and
-what an implementation may state about the result.
+An implementation conforms to a profile when, for every case of that profile, it gives the outcome
+the case expects. This document says how that is checked and what an implementation may state about
+the result. The verifier checks conformance to profiles, not every requirement of this
+specification.
+
+An implementation that provides `lazy` also meets what [evaluation.md](evaluation.md) requires of
+it. No case checks that, since the decoder language has no form for `lazy`; the implementation
+checks it with the tests of its own that the chapter lists.
 
 ## Versioning
 
@@ -31,7 +36,7 @@ that has to be told apart from another of the same version is named by its commi
 runner's result records as `revision`, and by the digest of the suite's manifest.
 
 A case that tests behaviour the specification already requires does not change that requirement,
-but it can change whether an implementation conforms, since conformance is defined by the cases:
+but it can change whether an implementation conforms to a profile, since that is defined by the cases:
 an implementation that passed every case before can fail the new one. It is therefore a new
 version, and a minor one even from 1.0, because the requirement it checks was already there. A case
 that settles behaviour the specification did not require changes a requirement, so it is one of the
@@ -230,4 +235,5 @@ A stale divergence is a failure: the declaration has to be brought up to date.
 
 An implementation states its conformance per profile, with the specification version and the
 counts, for example: Raoh Specification 0.9 — core: conformant; encode: partially conformant
-(1 unsupported). Only a report produced by `raoh-verify` supports such a statement.
+(1 unsupported). Only a report produced by `raoh-verify` supports such a statement, and it says
+nothing about what [evaluation.md](evaluation.md) requires, which no case checks.
