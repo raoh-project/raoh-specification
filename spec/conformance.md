@@ -2,7 +2,9 @@
 
 An implementation conforms to this specification when, for every case of the profiles it is
 checked against, it gives the outcome the case expects. This document says how that is checked and
-what an implementation may state about the result.
+what an implementation may state about the result. What [evaluation.md](evaluation.md) requires of
+`lazy` is not checked by cases, since the decoder language has no form for `lazy`; that chapter
+lists the tests an implementation holds it with.
 
 ## Versioning
 
