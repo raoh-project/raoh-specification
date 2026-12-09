@@ -192,3 +192,44 @@ A fixture that fails, such as a `refine` whose predicate does not hold, creates 
 as the user code it stands for would. `catalog/fixtures.json` declares the issue each fixture
 creates: its code, message key, metadata types and message. Such an issue is not one of the
 variants of `catalog/issues.json`, even when it has the same code.
+
+## Issues in a log
+
+An implementation that writes an issue as text, for a log or an exception's message, writes it as
+one line: the text of its path, a colon and a space, and the text of its message. Several issues
+are written a line each, in their order, separated by a line feed. The text of the empty path is
+`(root)`, and the text of any other path is its JSON Pointer. A path's text and a message's text
+are written with these escapes, and with every other character as it is:
+
+| Character | Written as |
+|-----------|------------|
+| `\` | `\\` |
+| U+0009, U+000A, U+000D | `\t`, `\n`, `\r` |
+| any other of U+0000 to U+001F and U+007F to U+009F | `\u{` and `}` around the code point in lowercase hexadecimal without leading zeros: U+0000 is `\u{0}`, U+0085 is `\u{85}` |
+| U+2028, U+2029 | the same: `\u{2028}`, `\u{2029}` |
+| U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069 | the same: `\u{202e}` |
+| `:`, in a path's text only | `\u{3a}` |
+
+Text from the input reaches a line through a member name in a path or through a message that quotes
+the input, and no such text can change what the line says. It cannot make one issue read as two
+lines, since every line terminator is escaped. It cannot move the boundary between the path and
+the message, since a path's text holds no colon and the first colon in a line ends the path. It
+cannot make a viewer that orders text by the Unicode Bidirectional Algorithm show the characters in
+another order, since the characters that override that order are escaped. Every escape starts
+with a backslash, and a backslash is written as two, so the path's segments and the message are
+read back from a line exactly; the empty path, `(root)`, is told from the path of the member named
+by the empty string, `/`.
+
+The list of escaped characters is fixed and does not follow the version of Unicode. A character
+outside it is written as it is, even one that looks like another or shows nothing, such as
+U+200B: a line says to a program that reads it back what the issue is, and two lines that look
+alike are not thereby alike.
+
+A [stopped run](evaluation.md#a-stopped-run) written as text writes the path of the `lazy` it did
+not enter as a path's text is written here; it may write the empty path in words. Text that the
+host or a library the implementation reads with writes, such as the message of a JSON parser's
+exception, is passed on as that library wrote it. A value a decode gives is not written by these
+rules.
+
+An implementation holds this with a test of the lines of issues whose paths and messages hold each
+row of the table, of the empty path and of the path `/`.

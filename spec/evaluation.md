@@ -33,7 +33,8 @@ A run that would exceed the limit reports that it stopped, the limit, and the [p
 
 That report is not an issue. No combinator treats it as one: `recover` does not replace it with its
 fallback, `oneOf` does not go on to the next candidate, and decoders that gather issues do not
-gather it or continue decoding. It ends the whole run.
+gather it or continue decoding. It ends the whole run: no decoder runs after it, and no more of the
+input is read.
 
 ## What this does not promise
 
@@ -71,4 +72,5 @@ for real input does. Its input is built as a value, not read from JSON text, sin
 bound on nesting would stop it first.
 
 An implementation also tests that each combinator which handles a stopped run itself, rather than
-letting the host pass it on, neither gathers it as issues nor runs another decoder after it.
+letting the host pass it on, neither gathers it as issues nor runs another decoder after it, and,
+where a program can supply its own input, that it reads no more of that input after it.

@@ -11,5 +11,5 @@ the member `items` at `/items/2`.
 A path is kept as its segments and written only when it is reported. An implementation that kept the
 written form and appended to it would escape a segment twice or not at all.
 
-The way an implementation shows a path to a person, in an error's `toString` for instance, is not
-specified.
+A path written into a line of text, for a log or an exception's message, is written as
+[issues.md](issues.md#issues-in-a-log) says.
