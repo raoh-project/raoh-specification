@@ -192,3 +192,64 @@ A fixture that fails, such as a `refine` whose predicate does not hold, creates 
 as the user code it stands for would. `catalog/fixtures.json` declares the issue each fixture
 creates: its code, message key, metadata types and message. Such an issue is not one of the
 variants of `catalog/issues.json`, even when it has the same code.
+
+## Issues in a log
+
+An implementation that writes an issue as text, for a log or an exception's message, writes it as
+one line: the text of its path, a colon and a space, and the text of its message. Several issues
+are written a line each, in their order, separated by a line feed. The text of the empty path is
+`(root)`, and the text of any other path is its JSON Pointer. A path's text and a message's text
+are written with these escapes, and with every other character as it is:
+
+| Character | Written as |
+|-----------|------------|
+| `\` | `\\` |
+| U+0009, U+000A, U+000D | `\t`, `\n`, `\r` |
+| any other of U+0000 to U+001F and U+007F to U+009F | `\u{` and `}` around the code point in lowercase hexadecimal without leading zeros: U+0000 is `\u{0}`, U+0085 is `\u{85}` |
+| U+2028, U+2029 | the same: `\u{2028}`, `\u{2029}` |
+| U+061C, U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069 | the same: `\u{202e}` |
+| `:`, in a path's text only | `\u{3a}` |
+
+Text from the input reaches a line through a member name in a path or through a message that quotes
+the input. These rules keep the line as a sequence of characters, the text a program reads from
+it. Text from the input cannot make one issue read as two lines, since every line terminator is
+escaped. It cannot move the boundary between the path and the message, since a path's text holds
+no colon and the first colon in a line ends the path. Every escape starts with a backslash, and a
+backslash is written as two, so the path's segments and the message are read back from a line
+exactly; the empty path, `(root)`, is told from the path of the member named by the empty string,
+`/`.
+
+What a person sees when a line is shown is not kept. The characters of the table's fifth row are
+those of the Unicode property Bidi_Control: the embeddings, overrides and isolates, and the
+directional marks. They are escaped so that text from the input cannot embed, override or isolate
+a direction, or place a mark. Every other character keeps the direction it has, whether it is seen
+or not: a viewer that orders text by the Unicode Bidirectional Algorithm still orders right-to-left
+letters by their own direction, and a character that shows nothing, such as U+3164 HANGUL FILLER,
+by its own, so a line can be shown with the colon between its path and its message elsewhere than
+between them. A character outside the table is written as it is, even one that looks like another,
+such as U+FF1A FULLWIDTH COLON. Escaping every character that can be shown out of order or
+mistaken for another would make a message in a right-to-left language unreadable, and two lines
+that look alike are not thereby alike: what the issue is, a line says to a program that reads it.
+
+The list of escaped characters is fixed and does not follow the version of Unicode.
+
+A [stopped run](evaluation.md#a-stopped-run) written as text writes the path of the `lazy` it did
+not enter as a path's text is written here; it may write the empty path in words.
+
+Any other text an implementation writes itself, for a log or an exception's message, that names
+text from the input, such as its JSON reader's message for a member name written twice, quotes
+that text: a double quote, the text written as a message's text is and with a double quote in it
+written as `\"`, and a double quote. The quotation ends at the first double quote not written as
+`\"`, and the text is read back from it exactly. A long text may be quoted by its first
+characters, never by half of one, with `...` written after the closing double quote. Text that
+the host or a library the implementation reads with writes, such as the message of a JSON parser's
+exception, is passed on as that library wrote it. A value a decode gives is not written by these
+rules.
+
+An implementation holds this with a test of the lines of issues whose paths and messages hold every
+character the table escapes and the characters just outside each of its ranges, which are written
+as they are (U+0020, U+007E, U+00A0, U+061B, U+061D, U+200D, U+2010, U+2027, U+202F, U+2065 and
+U+206A), of the empty path and of the path `/`. It also checks that the issues keep their paths
+and messages as they were, that a stopped run written as text writes a colon in its path as an
+issue's line does, and, through the operation that writes it, that each text of its own that
+quotes the input writes a double quote, a line feed and U+202E in it as escapes.
