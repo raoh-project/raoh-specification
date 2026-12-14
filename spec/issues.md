@@ -239,8 +239,9 @@ not enter as a path's text is written here; it may write the empty path in words
 Any other text an implementation writes itself, for a log or an exception's message, that names
 text from the input, such as its JSON reader's message for a member name written twice, quotes
 that text: a double quote, the text written as a message's text is and with a double quote in it
-written as `\"`, and a double quote. The quotation ends at the first double quote not written as
-`\"`, and the text is read back from it exactly. A long text may be quoted by its first
+written as `\"`, and a double quote. Read from the opening double quote an escape or a character
+at a time, the quotation ends at the first double quote that is not part of an escape, so that
+`"a\\"` quotes `a\`, and the text is read back from it exactly. A long text may be quoted by its first
 characters, never by half of one, with `...` written after the closing double quote. Text that
 the host or a library the implementation reads with writes, such as the message of a JSON parser's
 exception, is passed on as that library wrote it. A value a decode gives is not written by these
@@ -250,6 +251,15 @@ An implementation holds this with a test of the lines of issues whose paths and 
 character the table escapes and the characters just outside each of its ranges, which are written
 as they are (U+0020, U+007E, U+00A0, U+061B, U+061D, U+200D, U+2010, U+2027, U+202F, U+2065 and
 U+206A), of the empty path and of the path `/`. It also checks that the issues keep their paths
-and messages as they were, that a stopped run written as text writes a colon in its path as an
-issue's line does, and, through the operation that writes it, that each text of its own that
-quotes the input writes a double quote, a line feed and U+202E in it as escapes.
+and messages as they were, and that a stopped run written as text writes its path as an issue's
+line writes it, for a path that holds a colon, a backslash and a line feed.
+
+A test also checks each text of its own that quotes the input, through the operation that writes
+it, against the whole quotation these rules write. What a text is checked with is decided by the
+texts the operation can quote, not by those a test happens to give it: the texts it quotes hold
+each of a double quote, a backslash, a line feed and U+202E that a text the operation quotes can
+hold, together in one text where one can hold them, and where such a text can end in a backslash,
+one quotation closes with the double quote just after an escaped backslash. A number's text, which
+holds none of them, is checked the same way, so that it is quoted exactly as it was written. An
+implementation that quotes a long text by its first characters also checks a text cut just after a
+backslash and one whose cut would leave half of a character.
