@@ -4,9 +4,10 @@ A decoder's meaning is what it gives for an input: a value, or the issues that s
 does not conform. An implementation works that out by running the decoder. A run may be stopped
 before it has an answer. A stopped run gives no verdict on whether the input conforms.
 
-This chapter says when a run is stopped and what a stopped run reports. It concerns `lazy`, the
-decoder an implementation offers so that a decoder can refer to itself: `lazy` is given something
-that supplies a decoder, and runs that decoder on its input. The decoder language has no form for
+This chapter says when a run is stopped and what a stopped run reports. It concerns how deeply
+issues nest in the metadata of `oneOf`, and `lazy`, the decoder an implementation offers so that a
+decoder can refer to itself: `lazy` is given something that supplies a decoder, and runs that
+decoder on its input. The decoder language has no form for
 it ([decoder-language.md](decoder-language.md)), so no case in `suite/` runs it, and an
 implementation checks what this chapter requires with tests of its own
 ([below](#what-an-implementation-tests)).
@@ -26,10 +27,28 @@ that `lazy` is neither resolved nor run.
 The limit is not part of what any decoder means. Every implementation that provides `lazy` uses the
 same limit.
 
+## Metadata depth
+
+The metadata of an issue can hold lists, records and issues, and they can hold more of them. The
+depth of a metadata value counts them along the deepest chain: a value of another type is at depth
+0, and a list, a record or a list of issues is at one more than the deepest value it holds, so an
+empty one is at 1. The issues of a list of issues hold the values of their metadata.
+
+The limit is 256. `oneOf` gives `one_of_failed` with metadata entry `candidates`, a list of
+records each holding a candidate's issues ([issues.md](issues.md)), so the entry is two deeper
+than the deepest list of those issues, and each `oneOf` that fails inside a candidate of another
+nests them three deeper. A run whose `one_of_failed` would hold an entry at depth 256 or more, so
+that a list of issues holding it would be deeper than 256, stops there instead of giving it.
+
+The limit bounds what a host must go down to drop, copy, compare or write the issues of a run,
+which it does with a call for each level in most languages. Every implementation uses the same
+limit, so a run that gives issues in one gives them in all.
+
 ## A stopped run
 
-A run that would exceed the limit reports that it stopped, the limit, and the [path](path.md) of the
-`lazy` it did not enter.
+A run that would exceed a limit reports that it stopped, which limit and its number, and a
+[path](path.md): that of the `lazy` it did not enter, or that of the `oneOf` whose
+`one_of_failed` would be too deep.
 
 That report is not an issue. No combinator treats it as one: `recover` does not replace it with its
 fallback, `oneOf` does not go on to the next candidate, and decoders that gather issues do not
@@ -64,7 +83,10 @@ An implementation that provides `lazy` holds each of these with a test of its ow
   run;
 - the depth one child or candidate reaches is not carried to the next: two children, each as deep
   as the limit, are both decoded, and so is a second candidate as deep as the limit after a first
-  that failed as deep.
+  that failed as deep;
+- when 85 `oneOf` fail one inside a candidate of the next, the outermost gives `one_of_failed`
+  with `candidates` at depth 255; when 86 do, the run stops, with the limit of metadata and the
+  path of the outermost `oneOf`.
 
 The first of them recurses as a decoder of a tree does, through an object, its field and a list,
 and not only through `lazy` alone, so that it runs as deep on the host's stack as a decoder written
